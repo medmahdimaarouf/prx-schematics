@@ -1,0 +1,67 @@
+{
+    "$schema": "http://json-schema.org/schema",
+    "$id": "SchematicsProxtractorproject",
+    "title": "Proxtractor project Options Schema",
+    "type": "object",
+    "properties": {
+        "name": {
+            "oneOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "type": "number"
+                }
+            ],
+            "description": "The name of the project.",
+            "$default": {
+                "$source": "argv",
+                "index": 0
+            },
+            "x-prompt": "What name would you like to use for the new project?"
+        },
+        "author": {
+            "type": "string",
+            "description": "Proxtractor project author.",
+            "default": ""
+        },
+        "description": {
+            "type": "string",
+            "description": "Proxtractor project description.",
+            "default": ""
+        },
+        "directory": {
+            "type": "string",
+            "description": "Proxtractor project destination directory."
+        },
+        "strict": {
+            "type": "boolean",
+            "description": "With TypeScript strict mode.",
+            "default": false
+        },
+        "version": {
+            "type": "string",
+            "description": "Proxtractor project version.",
+            "default": "0.0.1"
+        },
+        "language": {
+            "type": "string",
+            "description": "Proxtractor project language."
+        },
+        "packageManager": {
+            "type": "string",
+            "description": "Proxtractor project package manager."
+        },
+        "dependencies": {
+            "type": "string",
+            "description": "Proxtractor project dependencies."
+        },
+        "devDependencies": {
+            "type": "string",
+            "description": "Proxtractor project development dependencies."
+        }
+    },
+    "required": [
+        "name"
+    ]
+}
