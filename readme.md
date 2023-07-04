@@ -20,22 +20,44 @@ $ npm install -g @proxtractor/cli
 
 ```
 
+## Pipe example should be
+
+```
+@PrxPipe({
+    // required for task xml selector 
+    selector:"my-pipe",
+})
+export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
+
+    accumulate(value:IDataSchemaNode):void{
+
+    }
+
+    @Accumulator({name:"email",required:boolean})
+    accumulateEmail(value:TextSchemaNode):void{
+        //accumulate your nodeValue data fields/items.
+        this.value = value;
+    }
+}
+```
+
 ## Action example should be
 
 ```
-@Action({
-    // required for task xml selector 
+@PrxAction({
+    // required for task xml template 
     selector:"my-action",
 })
 export class MyAction extends BaseAction<Agent>{
 
     @Option({name:string,required:boolean})
-    //if the action hasn't data pipe , the action will be supposed as a mutation action.
-    @Pipe()
-    pipe:DataPipe;
-    /*
-        Task lifesycles to be implemented here .
-    */
+
+    start(context:ActionContext<Agent>):ActionObservable<ActionContext<Agent>>{
+        return new ActionObservable((async subscriber=>{
+            await subscriber.next(context);
+            subscriber.complete()
+        }))
+    }
 }
 ```
 NB : - Action can have pipe class as a injected dependency 
@@ -43,16 +65,7 @@ NB : - Action can have pipe class as a injected dependency
 
 ## Task example should be
 ```
-@Task({
-     /**
-        This define the tasks switable drivers.
-    */
-    drivers:[
-        
-    ],
-    /**
-        This define the tasks hirarchy in xml format.
-    */
+@PrxTask({
     template:"robot.xml"
 })
 /*
@@ -87,7 +100,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
                 If you do not give a pipe accumulator key , the engine will use default pipe accumulator.
                 If the key is not found , it will use argumented pipe accumulator.
                 -->
-            <action-selector pipe-option-key="value">
+            <action-selector pipe-option-key="value" for="parent-pipe-accumulator">
             </action-selector>
             <action-selector>
             </action-selector>
@@ -96,37 +109,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 </task>
 
 ```
-## Proxtractor porject
-```
-@Proxtarctor({
-    /***
-        This include proxtractor drivers layers .
-            + Browser agent drivers.
-                - proxtracor puppeteeur .
-                - proxtractor selenium .
-                - proxtractor Phantom .
-                ...
-            + Http agent drivers
-                - proxtractor Axios .
-                ...
-    **/
-    drivers:[],
-    /***
-        This include customized tasks + driver preefined tasks.
-    **/
-    tasks:[],
-    /**
-        This define the tasks hirarchy in xml format.
-    */
-    template:"robot.xml"
-})
-export class Project{
-    /*
-        Project lifesycles to be implemented here .
-    */
-}
-```
-## Project schemantics
+## Project schemantics ( to be updated in order of starter projects )
 
 ```
 src
@@ -134,6 +117,7 @@ src
         main.pipe.ts
     tasks
         main.task.ts
+        main.task.xml
     robot.xml
     main.ts
 .gitingore
@@ -142,7 +126,21 @@ package.json
 tsconig.json  
 readme.md
 ```
+#Proxtarctor modules design 
 
+```
+@PrxModule({
+    // deprecated option
+    declarations:[],
+    imports:[],
+    exports:[],
+    // driver usage in this module
+    driver:MyDriver
+})
+export class MyModule implements RouteModule,ChildModule{
+    
+}
+```
 # Features 
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
@@ -154,7 +152,15 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make driver resolver .
     - ✔ make agent resolver.
     - ✔ make driver common tasks/pipes resolver.    
-- ✕ make data schema resolver .
-- ✕ make tasks/pipes register .
-- ✕ make concret task script hirarchy ( this should be as a runner inputs) .
-- ✕ make task runner .
+- ✔ make data schema resolver .
+- ✔ make modules scope hirarchy .
+- ✔ make concret task script hirarchy ( this should be as a runner inputs) .
+- ✔ make task runner .
+- ✔ make module scope strategy.
+- ✔ make proxtractor engine .
+- ✕ make proxtractor router module .
+
+##ATTENTION : 
+- Proxtractor multi-driver is disabled by this way.
+- Proxtractor json maniest files for drivers/projects.
+- update module/driver diffs and annotation
